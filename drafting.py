@@ -2,7 +2,9 @@ from pathlib import Path
 import json,csv
 from collections import Counter
 lib={'stock':[],'meta':{},'wires':{}}
-spec={}
+from part_library import extend
+extend(lib)
+spec={row['model']:row for row in lib['stock']}
 def binding(d):
     s=spec.get(d['model']);k=d['k']
     if s and k==s['k'] and (max(abs(s[i]-d[i]) for i in 'wh')<.1 if k<17 else abs(s['h']-min(d['w'],d['h']))<.1):return lib['meta'][d['model']]

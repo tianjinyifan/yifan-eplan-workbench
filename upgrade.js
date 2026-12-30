@@ -1,8 +1,8 @@
 const boxes={'RIT.8885000':[800,1800,500],'RIT.8886000':[800,1800,600]};
-function macroOptions(){return Object.entries(boxes).map(([key,v])=>`<option value="${key}">威图 VX25 · ${key}　${v.join(' × ')}</option>`).join('')}
-function shellFields(key){return boxes[key]?{cabinet:key,plate:[699,1696],enclosure:'macro'}:{enclosure:key}}
+function macroOptions(){return Object.entries(boxes).map(([key,v])=>`<option value="${key}">尺寸预设 · ${key}　${v.join(' × ')}</option>`).join('')}
+function shellFields(key){return boxes[key]?{cabinet:key,plate:[699,1696],enclosure:'floor'}:{enclosure:key}}
 function sizes(){
- const old=P.cabinet||P.enclosure||'auto',manual=[P.w,P.h,P.d];
+ const old=P.cabinet||(P.plate&&Object.keys(boxes).find(key=>boxes[key].join()===[P.w,P.h,P.d].join()))||P.enclosure||'auto',manual=[P.w,P.h,P.d];
  info('柜体尺寸 · mm',`<label>尺寸来源<select id="dimSource" style="width:100%"><option value="auto">手动设定 · 自动柜型</option><option value="floor">手动设定 · 落地柜</option><option value="wall">手动设定 · 壁挂箱</option>${macroOptions()}</select></label><div class="row">${['宽度','高度','深度'].map((v,i)=>`<label>${v}<input type="number" id="dim${i}" min="150" max="5000" value="${manual[i]}"></label>`).join('')}</div><small id="dimInfo"></small><p id="dimWarn" style="color:#ba441c"></p>`,()=>{
   const key=$('dimSource').value,[w,h,d]=boxes[key]||manual;
   if([w,h,d].some(n=>!Number.isInteger(n)||n<150||n>5000)){$('dimWarn').textContent='请输入 150 到 5000 毫米的整数';return false}
@@ -15,7 +15,7 @@ function sizes(){
  },'应用到二维和三维',true);
  const src=$('dimSource');src.value=old;
  src.onchange=()=>{let vals=boxes[src.value];manual.forEach((v,i)=>{let input=$('dim'+i);input.disabled=!!vals;input.value=vals?vals[i]:v;input.oninput=()=>{manual[i]=+input.value;preview()}});preview()};
- function preview(){$('dimWarn').textContent='';$('dimInfo').textContent=boxes[src.value]?'原厂宏 · 安装面 699 × 1696 mm':'手动柜体 · 安装面 '+(manual[0]-50)+' × '+(manual[1]-50)+' mm。保留原部件坐标。'}src.onchange()
+ function preview(){$('dimWarn').textContent='';$('dimInfo').textContent=boxes[src.value]?'尺寸预设 · 安装面 699 × 1696 mm':'手动柜体 · 安装面 '+(manual[0]-50)+' × '+(manual[1]-50)+' mm。保留原部件坐标。'}src.onchange()
 }
 function upgradePLC(p){return p}
 function protrusion(d){return ({'NP2-BD21':27,'NP2-BS542':32})[d.model]||16}

@@ -1,4 +1,4 @@
-function loadSort(i=0){onlyParts=false;let p=copy(examples[i]);if(!i)upgradePLC(p);p.route3d=true;$('visible').checked=true;$('length').value=575;$('angle').value=125;$('opacity').value=100;reset(p);$('status').textContent='四工位控制箱 · '+p.items.length+' 个部件 · '+p.wires.length+' 根演示接线'}
+function loadSort(i=0){onlyParts=false;let p=copy(examples[i]);if(!i)upgradePLC(p);p.route3d=true;$('visible').checked=true;$('length').value=575;$('angle').value=125;$('opacity').value=100;reset(p);$('status').textContent=p.title+' · '+p.items.length+' 个部件 · '+p.wires.length+' 根演示接线'}
 function samples(){info('添加样例柜体',sampleCards()+'<p>所选柜体将加入当前项目，保留已有柜体。</p>',null,'',true)}
 function applyPlan(batch,init,label){
  if(init){P.wires.push(...batch);draw();return}

@@ -6,7 +6,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 faces=['','安装板','前柜门','左侧板','右侧板','背板','柜顶']
 colors={'#2870b9':'蓝 BU','#b33831':'红 RD','#82512e':'棕 BN','#263239':'黑 BK','#49853a':'绿 GN'}
-def generate(p,root,pdf_only=False):
+def generate(p,root,pdf_only=True):
     def dump(name,data): (root/name).write_text(json.dumps(data,ensure_ascii=False,indent=1),'utf8')
     dump('工作台项目.json',p)
     from rulebook import prepare
@@ -62,4 +62,11 @@ def generate(p,root,pdf_only=False):
     from drawingbook import build
     build(p,root,pages)
     dump('pages.json',pages)
-    return {'count':len(pages),'path':str(root/'图纸.pdf')}
+    if pdf_only:return {'count':len(pages),'path':str(root/'图纸.pdf')}
+    r=subprocess.run([str(Path(sys.executable).with_name('python.exe')),str(Path(__file__).with_name('native.py')),str(root)],capture_output=True,encoding='utf8',errors='replace',env=dict(os.environ,PYTHONIOENCODING='utf8'),creationflags=subprocess.CREATE_NO_WINDOW,timeout=240)
+    (root/'验证.log').write_text(r.stdout+r.stderr,'utf8')
+    if 'DONE' not in r.stdout or not (root/'Control.elk').exists():return {'error':'PDF 与表格已保存。EPLAN 工程未通过验证，请检查授权和验证日志。\n'+str(root)+'\n'+r.stderr[-380:]}
+    report=json.loads((root/'三维回读.json').read_text('utf8'))
+    real=sum(v['real'] for v in report['items'].values())
+    result={'count':len(pages),'path':str(root/'Control.elk'),'real':real,'routes':len(report.get('paths',[])),'proxy':len(p['items'])-real}
+    return result

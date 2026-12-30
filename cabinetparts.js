@@ -48,9 +48,9 @@ function addCabinetPart(T,S,parent,p,i,base,selected,pickable,live){
   if(p.depth){let holder=new T.Group();holder.position.z=z;holder.scale.z=p.depth/67;parent.add(holder);parent=holder;holder.position.z-=z*holder.scale.z}
   let count=p.art==='QF'?3:2;active(block(parent,x,y,z,w,h,34,light,2));active(block(parent,x,y+18,z+33,w,h-36,24,selected?accent:light,2));
   for(let j=0;j<count;j++){let u=x+w*(j+.5)/count;for(let v of [y+8,y+h-8]){cylinder(parent,u,v,z+34,4.3,2,black);cylinder(parent,u,v,z+35.3,3.2,1.2,metal);block(parent,u-2,v-.5,z+36,4,1,.5,black)}for(let b of [-1,1]){let port=active(cylinder(parent,u,cy+b*h/2,z+19,3.6,1,black));port.rotation.x=0}if(j)block(parent,x+j*w/count,y+18,z+57,.6,h-36,.6,'#838b92')}
-  block(parent,x+2,y+22,z+57,w-4,2,1,'#008555');sticker(parent,'breaker'+p.model,mid,cy+14,z+57.4,w-3,13,(c,W,H)=>{c.fillStyle='#f5f6f2';c.fillRect(0,0,W,H);c.fillStyle='#183536';c.textAlign='center';c.font='bold '+Math.round(H*.4)+'px Arial';c.fillText(p.model.split('-')[0],W/2,H*.43,W*.94);c.fillText(p.model.split('-').slice(1).join('-'),W/2,H*.9,W*.94)});active(block(parent,x+2,cy-4,z+57,w-4,9,10,black,1));return true
+  block(parent,x+2,y+22,z+57,w-4,2,1,'#008555');sticker(parent,'breaker'+p.model,mid,cy+14,z+57.4,w-3,13,(c,W,H)=>{c.fillStyle='#f5f6f2';c.fillRect(0,0,W,H);c.fillStyle='#183536';c.textAlign='center';c.font='bold '+Math.round(H*.4)+'px Arial';c.fillText(p.model.split('-')[0],W/2,H*.43,W*.94);c.fillText(p.model.split('-').slice(1).join('-'),W/2,H*.9,W*.94)});active(block(parent,x+2,cy-4,z+57,w-4,9,10,'#19519b',1));return true
  }
- if(k===3&&w<20){active(block(parent,x,y,z,w-.3,h,38,selected?accent:light,.9));block(parent,x,cy-6,z+38,w,12,1,metal);for(let v of [y+8,y+h-8]){cylinder(parent,mid,v,z+38,w*.32,1,black);cylinder(parent,mid,v,z+39,w*.23,1,metal)}return true}
+ if(k===3&&w<20){active(block(parent,x,y,z,w-.3,h,38,selected?accent:({PE:paint('#adc63a'),N:paint('#2687bf')}[p.art]||light),.9));block(parent,x,cy-6,z+38,w,12,1,metal);for(let v of [y+8,y+h-8]){cylinder(parent,mid,v,z+38,w*.32,1,black);cylinder(parent,mid,v,z+39,w*.23,1,metal)}return true}
  return false
 }
 function loadWallBox(){

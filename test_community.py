@@ -21,7 +21,12 @@ def check(window, api):
     else:
         raise AssertionError('The demonstration failed to load')
     project = window.evaluate_js('jobData()')
-    assert (len(project['items']), len(project['wires'])) == (50, 109)
+    assert (len(project['items']), len(project['wires'])) == (118, 130)
+    assert project['title']=='1200 PLC 柜' and project['plate']==[699,1696]
+    assert window.evaluate_js('view===1 && face===0 && !P.items.some(d=>layoutError(d))')
+    pins={d['id']+':'+p for d in project['items'] for p in d['ports']}
+    pairs={frozenset((w['a'],w['b'])) for w in project['wires']}
+    assert len(pairs)==130 and all(len(pair)==2 and pair<=pins for pair in pairs)
     with tempfile.TemporaryDirectory() as folder:
         dest = Path(folder)
         render_plate(project, dest / 'plate.png')

@@ -1,4 +1,9 @@
 .venv/
+部件资源/
+资料/
+*.elk
+*.edb/
+*.zw1
 __pycache__/
 output/
 *.json

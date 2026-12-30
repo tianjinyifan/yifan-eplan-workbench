@@ -81,7 +81,7 @@ if(vx)groups[1].position.set(50.5,vx5?-55.5:-56.75,115);
 if(vx&&(P.enclosure==="macro"||onlyParts)){skin.opacity=mode==='all'?alpha:1;skin.transparent=skin.opacity<1;skin.depthWrite=!skin.transparent;for(let [o,k] of [[frame,'shell'],[groups[2],'door']]){let v=new T.Mesh(geometry.get(k+suffix),skin);v.castShadow=!skin.transparent;v.receiveShadow=true;o.add(v)}if(mode==='plate')S.panel(groups[1],...size(1))}
 else if(!onlyParts){S.panel(groups[1],...size(1));S.shell(frame,groups[2],P,grounded,mode==='all'?alpha:1)}
 if(mode==='all'&&alpha>.8)for(let g of [frame,groups[2]])g.traverse(v=>{if(v.isMesh&&!v.material.transparent)pickable.push(v)});
-for(let i of order()){let part=P.items[i],{x,y,f,k,w:pw,h:ph}=part,depth=[65,65,82,54,105,105,105,115,55,74,45,30,30,30,32,32,35,8,38][k],color=k===17?'#c3a96e':k===18?'#c0cacc':k>=4&&k<=6||k===10?'#283d44':'#a8b3b5';
+for(let i of order()){let part=P.items[i],{x,y,f,k,w:pw,h:ph}=part,depth=[65,65,82,54,105,105,105,115,55,74,45,30,30,30,32,32,35,8,38][k],color=k===7||k===2?'#242832':k===17?'#c3a96e':k===18?'#c0cacc':k>=4&&k<=6||k===10?'#283d44':'#a8b3b5';
 if(onlyParts&&!isBound(part)||!groups[f].parent||(k===18&&$('duct3').classList.contains('on')))continue;
 if(($('tag3').classList.contains('on')||sel===i)&&k<17){
  const back=f===2&&mode==='all'&&+$('angle').value>95;
@@ -94,6 +94,11 @@ const rail=k<17&&P.items.some(r=>r.k===17&&r.f===f&&x+pw*.5>=r.x&&x+pw*.5<=r.x+r
 if(hasSocket(part)&&!onlyParts)socketModel(T,S,box,groups[f],part,i,rail?15:0,pickable);
 let bound=isBound(part)&&geometry.has(part.model);
 if(!bound&&buildCustom(T,S,groups[f],part,i,rail?15:0,sel===i,pickable))continue;
+if(!bound&&part.model?.startsWith('YF-')&&[2,7,8,9].includes(k)){
+ const z=(rail?15:0)+part.depth;
+ if(k===7){for(let j=0;j<5;j++)S.block(groups[f],x+4,y+ph-16+j*3,z,pw-8,1.4,2,'#101419');S.block(groups[f],x+4,y+31,z,pw-8,30,1,'#34454c',1)}
+ if(k===8&&part.art==='KA')S.block(groups[f],x+1,y+24,z,11,46,6,S.paint('#756581',.42),1);
+}
 if(!bound&&addCabinetPart(T,S,groups[f],part,i,rail?15:0,sel===i,pickable,live))continue;
 if(isBound(part)&&geometry.has(part.model)){
  let g=geometry.get(part.model),sz=g.boundingBox.getSize(new T.Vector3()),cx=x+pw/2,cy=y+ph/2;
@@ -153,11 +158,21 @@ function fitCamera(){
 resetCam=(a=1)=>{angleMode=a;manual=false;fitCamera()};
 studioMode=m=>{prior=P;mode=m;for(let v of ['all','door','plate'])$(v+'3').classList.toggle('on',mode===v);needFit=true;manual=false;angleMode=m==='all'?1:0;sceneDraw()};
 doorSlide=()=>{if(!manual)needFit=true;sceneDraw()};swingDoor=()=>{$('angle').value=+$('angle').value>1?0:125;manual=false;doorSlide()};
-saveRender=async()=>{try{if(!model.children.length||pending)await new Promise(done=>requestAnimationFrame(done));if(!model.children.length)throw Error('场景加载中，请稍后存图');render();let out=document.createElement('canvas');out.width=renderer.domElement.width;out.height=renderer.domElement.height;let c=out.getContext('2d'),g=c.createLinearGradient(0,0,0,out.height);g.addColorStop(0,'#f8fbff');g.addColorStop(1,'#d9e2ed');c.fillStyle=g;c.fillRect(0,0,out.width,out.height);c.drawImage(renderer.domElement,0,0);let path=await api().preview_png(out.toDataURL('image/png'));if(!path)return;info('三维预览已保存',path,()=>api().folder(),'打开目录')}catch(e){info('存图失败',String(e))}};
+saveRender=async()=>{try{if(!model.children.length||pending)await new Promise(done=>requestAnimationFrame(done));if(!model.children.length)throw Error('场景加载中，请稍后存图');render();let out=document.createElement('canvas');out.width=renderer.domElement.width;out.height=renderer.domElement.height;let c=out.getContext('2d'),g=c.createLinearGradient(0,0,0,out.height);g.addColorStop(0,'#f8fbff');g.addColorStop(1,'#d9e2ed');c.fillStyle=g;c.fillRect(0,0,out.width,out.height);c.drawImage(renderer.domElement,0,0);if(!window.pywebview?.api){const link=document.createElement('a');link.download='三维预览.png';link.href=out.toDataURL();link.click();return}let path=await api().preview_png(out.toDataURL('image/png'));if(!path)return;info('三维预览已保存',path,()=>api().folder(),'打开目录')}catch(e){info('存图失败',String(e))}};
 host.ondblclick=()=>resetCam();new ResizeObserver(()=>{
  if(!host.clientWidth||!host.clientHeight)return;
  if(!manual)return fitCamera();
  cam.aspect=host.clientWidth/host.clientHeight;cam.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);render()
 }).observe(host)}
-async function generate(){if(!P.items.length)return info('暂无器件','请添加器件后再生成工程。');let missing=P.items.filter(d=>!isBound(d)).length;if(missing&&!confirm(`其中 ${missing} 个器件没有对应的本机部件号，将以尺寸占位体写入布局空间。继续出图？`))return;let btn=$('go');btn.disabled=true;btn.textContent='正在出图…';try{let job=jobData();let r=await api().export(job);if(r.cancelled)return;if(r.error)info('出图提示',r.error);else info('EPLAN 工程已生成',`布局空间 S1 · ${r.real} 个绑定部件，${r.proxy} 个尺寸占位。\n${r.count} 张图页及三维坐标已回读验证。${job.route3d?`\n已回读 ${r.routes} / ${job.wires.length} 条三维示意路径，含安装板、柜门及柜顶。`:``}\n${r.path}\n\n${r.warning||'打开「整套图纸.pdf」查看四视图和清单。'}\n请在布局空间导航器中双击 S1。导线仅用于演示。`,()=>api().folder(),'打开目录')}catch(e){info('出图失败',String(e))}finally{btn.disabled=false;btn.textContent='生成 Eplan 工程'}}
-try{init3D()}catch(e){$('render').textContent='三维初始化失败 '+e;console.error(e)}if(location.hash==='#projects'){reset(blank());home()}else loadSort();library();window.addEventListener("pywebviewready",loadPrivate);if(window.pywebview?.api)loadPrivate();
+async function generate(){if(!P.items.length)return info('暂无器件','请添加器件后再生成工程。');let missing=P.items.filter(d=>!isBound(d)||!edp[d.model]).length;if(missing&&!confirm(`其中 ${missing} 个器件没有对应的本机部件号，将以尺寸占位体写入布局空间。继续出图？`))return;let btn=$('go');btn.disabled=true;btn.textContent='正在出图…';try{let job=jobData();job.useNativeParts=missing<P.items.length&&confirm('使用本机已导入的原厂宏？点取消可按尺寸导出全部部件，无需宏文件。');let r=await api().export(job);if(r.cancelled)return;if(r.error)info('出图提示',r.error);else info('EPLAN 工程已生成',`布局空间 S1 · ${r.real} 个绑定部件，${r.proxy} 个尺寸占位。\n${r.count} 张图页及三维坐标已回读验证。${job.route3d?`\n已回读 ${r.routes} / ${job.wires.length} 条三维示意路径，含安装板、柜门及柜顶。`:``}\n${r.path}\n\n${r.warning||'查看图纸.pdf 和工程清单.xlsx。'}\n请在布局空间导航器中双击 S1。导线仅用于演示。`,()=>api().folder(),'打开目录')}catch(e){info('出图失败',String(e))}finally{btn.disabled=false;btn.textContent='生成 Eplan 工程'}}
+try{init3D()}catch(e){$('render').textContent='三维初始化失败 '+e;console.error(e)}if(location.hash==='#projects'){reset(blank());home()}else restoreProject({name:'示例项目',format:'YF-project-1',active:0,cabinets:[copy(examples[0])]});library();window.addEventListener("pywebviewready",loadPrivate);if(window.pywebview?.api)loadPrivate();
+
+// 双击 index.html 也能使用布局、查线和三维存图。桌面文件对话框由 WebView 提供。
+document.addEventListener('click',e=>{
+ if(window.pywebview?.api)return;
+ const action=e.target.closest('button')?.getAttribute('onclick');
+ if(['openProject()','save()','openRules()','api().folder()','issueDrawing(false)','savePlate()'].includes(action)){
+  e.preventDefault();e.stopImmediatePropagation();
+  info('当前为浏览器预览','此操作需要 Windows 桌面版。请按 README.md 安装桌面依赖，再双击「启动工作台.bat」。')
+ }
+},true);

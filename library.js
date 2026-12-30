@@ -4,7 +4,7 @@ function registerPart(r){
   const {mesh64,meta,picture,front,official,...row}=r;edp[r.model]=meta;meshes[r.model]=mesh64;if(existing)Object.assign(existing,row);else stock.push(row);if(picture)productImages[r.model]={url:picture,face:front}
  }
 }
-async function loadPrivate(){if(loadedPrivate)return;loadedPrivate=true;try{for(const r of await api().library_parts())registerPart(r);library();await window.decodeAdded();draw()}catch(e){$('status').textContent='本地部件加载失败 '+e.message}}
+async function loadPrivate(){if(loadedPrivate)return;loadedPrivate=true;try{$('go').hidden=$('officialButton').hidden=!await api().eplan_available();for(const r of await api().library_parts())registerPart(r);library();await window.decodeAdded();draw()}catch(e){$('status').textContent='本地部件加载失败 '+e.message}}
 function showOriginal(){
  const d=P.items[sel],photo=productImages[d.model];if(!photo)return;
  info('EPLAN 部件配图',`<div style="text-align:center"><img src="${esc(photo.url)}" style="width:100%;height:36vh;object-fit:contain"><p>${esc(d.model)}　${d.w} × ${d.h} × ${d.depth} mm</p><small>制造商可能为同系列不同规格提供共用图片。${photo.face?'已校正正面图片用于三维渲染。':'三维按模型及材质显示。'}</small></div>`,null,'',true)
@@ -22,7 +22,7 @@ function library(){
  shelf.length=0;byModel.clear();
  const push=(d,source,tag='')=>{const key=d.model+'|'+source;if(byModel.has(key)){byModel.get(key).tag+=' '+tag;return}const row={d,source,tag};byModel.set(key,row);shelf.push(row)};
  for(let part of upgradePLC(copy(examples[0])).items){let {x,y,id,...d}=part;if(isBound(d))push(d,'示意件',id)}
- for(let r of stock)push({...r,name:r.name||types[r.k][1],f:r.f||(r.k>=10&&r.k<=16?2:1)},'示意件');
+ for(let r of stock)push({...r,name:r.name||types[r.k][1],f:r.f||(r.k>=10&&r.k<=16?2:1)},edp[r.model]?'本机部件':'示意件');
 
  const prev=$('libType').value;$('libType').innerHTML='<option value="">全部分类</option>'+partGroups.filter(g=>g==="配电柜"||shelf.some(r=>partGroup(r.d)===g)).map(v=>`<option>${esc(v)}</option>`).join('');$('libType').value=prev;refreshShelf()
 }

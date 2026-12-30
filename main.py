@@ -46,12 +46,35 @@ class Api:
         return str(dest)
 
     def library_parts(self):
-        return []
+        from part_library import read_rows
+        return [r for r in read_rows() if r.get('official')]
+
+    def official_parts(self,refresh=False):
+        from part_library import options
+        return options(refresh)
+
+    def add_official(self,nr,k):
+        import drafting
+        from part_library import add_official
+        row=add_official(nr,k)
+        drafting.lib['meta'][nr]=row['meta']
+        drafting.spec[nr]=row
+        return row
+
+    def eplan_available(self):
+        from importlib.util import find_spec
+        return bool(find_spec('pythonnet') and find_spec('numpy') and
+                    Path(r'C:\Program Files\EPLAN\Platform\2027.0.3\Bin\Eplan.EplApi.Systemu.dll').is_file() and
+                    Path(r'C:\Program Files\EPLAN\Electric P8\2027.0.3\Bin').is_dir())
+
+    def export(self,data):
+        if not self.eplan_available():return {'error':'请安装 EPLAN 2027 及可选依赖。'}
+        return self._generate(data,False)
 
     def save(self, project):
         path = window.create_file_dialog(webview.FileDialog.SAVE, save_filename='project.json', file_types=('JSON (*.json)',))
         if path:
-            target = Path(path).with_suffix('.json')
+            target = Path(path if isinstance(path,str) else path[0]).with_suffix('.json')
             return '已保存 ' + write_json(target, project)
 
     def load(self):
@@ -82,15 +105,22 @@ class Api:
         return write_json(self._latest / '接线任务.json', data)
 
     def preview_png(self, data):
-        self._folder = self._latest
-        path = self._latest / '三维预览.png'
+        choice = window.create_file_dialog(webview.FileDialog.SAVE, save_filename='三维预览.png', file_types=('PNG (*.png)',))
+        if not choice:return None
+        path = Path(choice if isinstance(choice,str) else choice[0]).with_suffix('.png')
+        self._folder = path.parent
         path.write_bytes(base64.b64decode(data.split(',', 1)[1], validate=True))
         return str(path)
 
     def pdf(self, data):
+        return self._generate(data,True)
+
+    def _generate(self,data,pdf_only):
         try:
-            folder = Path(tempfile.mkdtemp(dir=OUT, prefix='job-'))
-            result = output.generate(data, folder, True)
+            path = window.create_file_dialog(webview.FileDialog.FOLDER, directory=str(self._folder))
+            if not path:return {'cancelled': True}
+            folder = Path(tempfile.mkdtemp(dir=path if isinstance(path,str) else path[0], prefix='job-'))
+            result = output.generate(data, folder, pdf_only)
             self._latest = self._folder = folder
             return result
         except Exception as exc:
@@ -100,6 +130,6 @@ class Api:
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
     api = Api()
-    window = webview.create_window('天津益帆 EPLAN 工作台 · 社区版', (ROOT / 'index.html').as_uri(), js_api=api, width=1520, height=940)
+    window = webview.create_window('天津益帆 EPLAN 工作台 · 社区版', (ROOT / 'index.html').as_uri(), js_api=api, width=1520, height=940, maximized=True)
     window.events.closed += api.end_wiring
     webview.start(gui='edgechromium')

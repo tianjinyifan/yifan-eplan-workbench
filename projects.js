@@ -1,6 +1,6 @@
 // 每个柜体保持原来的单柜数据格式。视图状态、撤销栈和追线效果不写入文件。
 let project={name:'示例项目',active:0,cabinets:[]},undoStacks=new Map(),flowWire=null,savedProject='';
-const sampleDefs=[['四工位控制箱',800,1200,400],['配电箱',500,650,220]];
+const sampleDefs=[['1200 PLC 柜',800,1800,500],['配电箱',500,650,220]];
 function sampleCards(){return `<div class="gallery">${sampleDefs.map(([name,w,h,d],i)=>`<button onclick="addSample(${i})"><b>${name}</b><small>${w} × ${h} × ${d} mm</small></button>`).join('')}</div>`}
 function projectData(){if(project.active>=0)project.cabinets[project.active]=P;return {format:'YF-project-1',...project}}
 function fingerprint(){let {name,cabinets}=projectData();return JSON.stringify([name,cabinets])}
@@ -29,7 +29,7 @@ function activate(i,initial=false){
  for(const el of document.querySelectorAll('nav,section.pane,main>section,footer,#left>:not(#tree),#title,#go,#pdfBtn,#ruleBtn,#undoBtn'))el.inert=empty;
  $('emptyProject').hidden=!empty;$('pinPop').hidePopover();$('partPop').hidePopover();$('a').value=$('b').value='';
  historyList=[];P=null;onlyParts=false;view=1;$('opacity').value=100;$('visible').checked=true;$('angle').value=125;
- reset(empty?blank():project.cabinets[i]);historyList=undoStacks.get(P)||[];face=P.items.length?0:1;$('length').value=Math.min(575,size(1)[0]-20);draw();resetCam();
+ reset(empty?blank():project.cabinets[i]);historyList=undoStacks.get(P)||[];face=P.items.length?0:1;if(P.title==='1200 PLC 柜'&&P.items.some(d=>d.f===6)){zoom=1.19;dy=185}$('length').value=Math.min(575,size(1)[0]-20);draw();resetCam();
  if(empty){$('title').value='请新建柜体';$('emptyName').textContent=project.name}
  else $('cabList').querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
