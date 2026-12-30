@@ -1,5 +1,7 @@
 # 天津益帆 EPLAN 工作台 · 社区版
 
+[下载社区版源码 ZIP](https://github.com/tianjinyifan/yifan-eplan-workbench/archive/refs/heads/main.zip) · [提交改进建议](https://github.com/tianjinyifan/yifan-eplan-workbench/issues) · [MIT 许可证](LICENSE)
+
 **从柜门上的启动按钮，追到 PLC 的输入端。** 用一个四工位控制箱，练习二维排布、三维查看、自动接线和出图复核。欢迎电气设计师、接线师傅和开发者一起改进。
 
 ![四工位控制箱的二维与三维布局](preview.png)
@@ -41,4 +43,4 @@ py -3.13 -m venv .venv
 
 **请勿据此直接施工或送电。** 样例未验证急停、安全回路、保护接地、线径和端子容量。生成结果须由合格电气人员复核。
 
-第三方组件许可见 [第三方声明](THIRD_PARTY.md)。
+本项目采用 [MIT 许可证](LICENSE)，允许使用、修改、分发及商用，请保留版权与许可声明。第三方组件许可见 [第三方声明](THIRD_PARTY.md)。
