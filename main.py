@@ -1,0 +1,72 @@
+from pathlib import Path
+import base64, json, os, tempfile
+import webview
+import output, rulebook
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'output'
+
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf8')
+    return str(path)
+
+
+class Api:
+    def __init__(self):
+        self._latest = OUT
+
+    def library_parts(self):
+        return []
+
+    def save(self, project):
+        path = window.create_file_dialog(webview.FileDialog.SAVE, save_filename='project.json', file_types=('JSON (*.json)',))
+        if path:
+            target = Path(path).with_suffix('.json')
+            return '已保存 ' + write_json(target, project)
+
+    def load(self):
+        paths = window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=False, file_types=('JSON (*.json)',))
+        if paths:
+            try:
+                data = json.loads(Path(paths[0]).read_text('utf-8-sig'))
+                if data.get('format') != 'YF-project-1' or not isinstance(data.get('cabinets'), list):
+                    raise ValueError('请打开由工作台保存的项目文件')
+                return data
+            except Exception as exc:
+                return {'error': str(exc)}
+
+    def rule_profiles(self):
+        return rulebook.profiles()
+
+    def store_profile(self, name, data):
+        return rulebook.store(name, data)
+
+    def folder(self):
+        os.startfile(self._latest)
+
+    def document(self, kind):
+        os.startfile(self._latest / {'pdf': '图纸.pdf', 'xlsx': '工程清单.xlsx'}[kind])
+
+    def export_ai_request(self, data):
+        return write_json(self._latest / '接线任务.json', data)
+
+    def preview_png(self, data):
+        path = self._latest / '三维预览.png'
+        path.write_bytes(base64.b64decode(data.split(',', 1)[1], validate=True))
+        return str(path)
+
+    def pdf(self, data):
+        try:
+            folder = Path(tempfile.mkdtemp(dir=OUT, prefix='job-'))
+            result = output.generate(data, folder, True)
+            self._latest = folder
+            return result
+        except Exception as exc:
+            return {'error': str(exc)}
+
+
+if __name__ == '__main__':
+    OUT.mkdir(exist_ok=True)
+    window = webview.create_window('天津益帆 EPLAN 工作台 · 社区版', (ROOT / 'index.html').as_uri(), js_api=Api(), width=1520, height=940)
+    webview.start(gui='edgechromium')
