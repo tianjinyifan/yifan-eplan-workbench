@@ -9,3 +9,10 @@
 - 打开样例，检查 50 个部件和 109 根线。旋转柜体后追踪任意导线。
 - 清空后重放一键接线，暂停并恢复。测试 AI 建议时，核对重复端点是否被标出。
 - 用桌面版保存项目，重新打开，核对柜体和线数。出图改动请检查 PDF 页数、接线表和 Excel 能否打开。
+
+按 README 安装依赖后，在 Windows 桌面环境运行以下测试。测试使用内置样例和临时共享会话，无需 AI 账号。
+
+```powershell
+.\.venv\Scripts\python.exe test_community.py
+.\.venv\Scripts\python.exe test_ai_share_direct.py
+```
